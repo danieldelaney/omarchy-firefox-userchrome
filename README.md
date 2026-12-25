@@ -25,7 +25,12 @@ Install into your default Firefox profile (or pass a profile path) and restart F
 
 Theme and font changes sync automatically via Omarchy hooks—restart Firefox to pick them up. If you change Hyprland corners or display text size, run `./sync.sh` and restart Firefox.
 
-Installs via `@import` in `userChrome.css` and only touches visual styling, so it pairs cleanly with [barefox](https://github.com/danieldelaney/barefox) or your own rules.
+Installs via `@import` in `userChrome.css` and only touches visual styling, so it pairs cleanly with [barefox](https://github.com/danieldelaney/barefox) (zero-chrome tabs and address bar on demand):
+
+```bash
+git clone https://github.com/danieldelaney/barefox && ./barefox/install.sh
+git clone https://github.com/danieldelaney/omarchy-firefox-userchrome && ./omarchy-firefox-userchrome/install.sh
+```
 
 Revert anytime:
 

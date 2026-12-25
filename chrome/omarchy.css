@@ -150,6 +150,7 @@
 
   --urlbar-background-color: var(--omarchy-fill-normal) !important;
   --urlbar-background-color-focus: var(--omarchy-bg) !important;
+  --urlbar-background-overhang-open: 0px !important;
   --urlbar-box-background-color: var(--omarchy-fill-hover) !important;
   --urlbar-box-background-color-hover: var(--omarchy-fill-selected) !important;
   --urlbar-box-background-color-active: var(--omarchy-fill-pressed) !important;
@@ -359,7 +360,6 @@ toolbarbutton.bookmark-item:not([disabled]):is(:hover, [open]) {
 .urlbar,
 #urlbar,
 #searchbar {
-  --urlbar-background-overhang-open: 0px !important;
   --urlbar-background-box-shadow-open: none !important;
   --urlbar-background-border: 1px solid var(--omarchy-border-normal) !important;
   --urlbar-background-border-focused: 1px solid var(--omarchy-accent) !important;
