@@ -1,0 +1,591 @@
+/* omarchy-firefox-userchrome
+ *
+ * Makes Firefox's chrome match Omarchy's actual visual language — not just
+ * palette colors, but typography (system monospace via fontconfig + shell.toml
+ * base-size), Hyprland corner geometry (sharp or rounded), flat elevation, and
+ * crisp control/popup borders mirroring Omarchy's shell and t3code chrome.
+ *
+ * Strictly visual: never sets visibility/position/opacity on #TabsToolbar or
+ * #nav-bar, so layout layers like barefox compose cleanly in any order.
+ */
+
+/* Layered fallbacks: any unlayered value in omarchy-tokens.css always wins */
+@layer omarchy-fallback {
+  :root {
+    --omarchy-color-scheme: dark;
+    --omarchy-bg: #1a1b26;
+    --omarchy-dark-bg: #13141c;
+    --omarchy-lighter-bg: #24283b;
+    --omarchy-fg: #a9b1d6;
+    --omarchy-bright-fg: #c0caf5;
+    --omarchy-dark-fg: #565f89;
+    --omarchy-accent: #7aa2f7;
+    --omarchy-muted: #414868;
+    --omarchy-selection: #292e42;
+    --omarchy-selection-fg: #c0caf5;
+    --omarchy-red: #f7768e;
+    --omarchy-green: #9ece6a;
+    --omarchy-yellow: #e0af68;
+    --omarchy-blue: #7aa2f7;
+    --omarchy-cyan: #449dab;
+    --omarchy-magenta: #ad8ee6;
+
+    --omarchy-radius: 0px;
+    --omarchy-radius-inner: 0px;
+    --omarchy-popup-border-width: 2px;
+    --omarchy-active-border: var(--omarchy-fg);
+    --omarchy-font-size: 12px;
+  }
+}
+
+:root {
+  --omarchy-font: monospace, monospace;
+
+  /* Omarchy shell control-state mixes (foreground over background:
+     4% normal, 8% hover/focus, 12% subtle, 18% selected, 22% pressed,
+     25% hover border, 40% normal border — matching shell.toml.tpl). */
+  --omarchy-fill-normal: color-mix(in srgb, var(--omarchy-bg) 96%, var(--omarchy-fg));
+  --omarchy-fill-hover: color-mix(in srgb, var(--omarchy-bg) 92%, var(--omarchy-fg));
+  --omarchy-fill-subtle: color-mix(in srgb, var(--omarchy-bg) 88%, var(--omarchy-fg));
+  --omarchy-fill-selected: color-mix(in srgb, var(--omarchy-bg) 82%, var(--omarchy-fg));
+  --omarchy-fill-pressed: color-mix(in srgb, var(--omarchy-bg) 78%, var(--omarchy-fg));
+
+  --omarchy-border-subtle: color-mix(in srgb, var(--omarchy-bg) 85%, var(--omarchy-fg));
+  --omarchy-border-hover: color-mix(in srgb, var(--omarchy-bg) 75%, var(--omarchy-fg));
+  --omarchy-border-normal: color-mix(in srgb, var(--omarchy-bg) 60%, var(--omarchy-fg));
+  --omarchy-fg-muted: color-mix(in srgb, var(--omarchy-bg) 34%, var(--omarchy-fg));
+
+  color-scheme: var(--omarchy-color-scheme) !important;
+
+  /* ---- Firefox design-system palette tokens ---- */
+  --background-color-canvas: var(--omarchy-bg) !important;
+  --background-color-box: var(--omarchy-fill-normal) !important;
+  --background-color-box-info: var(--omarchy-fill-normal) !important;
+  --background-color-list-item-hover: var(--omarchy-fill-hover) !important;
+
+  --text-color: var(--omarchy-fg) !important;
+  --text-color-deemphasized: var(--omarchy-fg-muted) !important;
+  --text-color-disabled: var(--omarchy-dark-fg) !important;
+  --text-color-error: var(--omarchy-red) !important;
+  --text-color-list-item-hover: var(--omarchy-accent) !important;
+
+  --color-accent-primary: var(--omarchy-accent) !important;
+  --color-accent-primary-hover: var(--omarchy-accent) !important;
+  --color-accent-primary-active: var(--omarchy-accent) !important;
+  --color-accent-primary-selected: var(--omarchy-accent) !important;
+  --color-accent-attention: var(--omarchy-accent) !important;
+
+  --border-color: var(--omarchy-border-normal) !important;
+  --border-color-deemphasized: var(--omarchy-border-subtle) !important;
+  --border-color-interactive: var(--omarchy-border-normal) !important;
+  --border-color-interactive-hover: var(--omarchy-border-hover) !important;
+  --border-color-interactive-active: var(--omarchy-accent) !important;
+  --border-color-selected: var(--omarchy-accent) !important;
+  --border-color-error: var(--omarchy-red) !important;
+  --focus-outline-color: var(--omarchy-accent) !important;
+
+  /* ---- Toolbars & window chrome ---- */
+  --toolbox-background-color: var(--omarchy-bg) !important;
+  --toolbox-background-color-inactive: var(--omarchy-bg) !important;
+  --toolbox-text-color: var(--omarchy-fg) !important;
+  --toolbox-text-color-inactive: var(--omarchy-fg-muted) !important;
+  --lwt-accent-color: var(--omarchy-bg) !important;
+  --lwt-accent-color-inactive: var(--omarchy-bg) !important;
+  --lwt-text-color: var(--omarchy-fg) !important;
+
+  --toolbar-background-color: var(--omarchy-bg) !important;
+  --toolbar-bgcolor: var(--omarchy-bg) !important;
+  --toolbar-text-color: var(--omarchy-fg) !important;
+  --toolbar-color: var(--omarchy-fg) !important;
+  --chrome-content-separator-color: var(--omarchy-border-subtle) !important;
+  --tabs-navbar-separator-color: var(--omarchy-border-subtle) !important;
+  --tabs-navbar-separator-style: solid !important;
+  --toolbarseparator-color: var(--omarchy-border-subtle) !important;
+
+  /* ---- Toolbar buttons ---- */
+  --toolbarbutton-icon-fill: var(--omarchy-fg) !important;
+  --toolbarbutton-icon-fill-hover: var(--omarchy-bright-fg) !important;
+  --toolbarbutton-icon-fill-active: var(--omarchy-bright-fg) !important;
+  --toolbarbutton-icon-fill-attention: var(--omarchy-accent) !important;
+  --toolbarbutton-background-color: transparent !important;
+  --toolbarbutton-background-color-hover: var(--omarchy-fill-hover) !important;
+  --toolbarbutton-background-color-active: var(--omarchy-fill-pressed) !important;
+  --toolbarbutton-hover-background: var(--omarchy-fill-hover) !important;
+  --toolbarbutton-active-background: var(--omarchy-fill-pressed) !important;
+  --toolbarbutton-outline: 1px solid transparent !important;
+  --toolbarbutton-outline-offset: -1px !important;
+  --toolbarbutton-outline-color: transparent !important;
+  --toolbarbutton-outline-color-hover: var(--omarchy-border-hover) !important;
+  --toolbarbutton-outline-color-active: var(--omarchy-border-normal) !important;
+  --toolbarbutton-outline-color-selected: var(--omarchy-border-hover) !important;
+
+  /* ---- Tabs ---- */
+  --tab-min-height: 28px !important;
+  --tab-margin-block: 3px !important;
+  --tab-background-color: transparent !important;
+  --tab-background-color-hover: var(--omarchy-fill-hover) !important;
+  --tab-background-color-selected: var(--omarchy-fill-selected) !important;
+  --tab-selected-bgcolor: var(--omarchy-fill-selected) !important;
+  --tab-text-color: var(--omarchy-fg-muted) !important;
+  --tab-text-color-hover: var(--omarchy-fg) !important;
+  --tab-text-color-selected: var(--omarchy-bright-fg) !important;
+  --tab-selected-textcolor: var(--omarchy-bright-fg) !important;
+  --tab-border-color: transparent !important;
+  --tab-border-color-hover: var(--omarchy-border-hover) !important;
+  --tab-border-color-selected: var(--omarchy-border-hover) !important;
+  --tab-attention-dot-color: var(--omarchy-accent) !important;
+  --tab-icon-fill-loading: var(--omarchy-accent) !important;
+
+  /* ---- URL bar & input fields ---- */
+  --toolbar-field-background-color: var(--omarchy-fill-normal) !important;
+  --toolbar-field-background-color-focus: var(--omarchy-bg) !important;
+  --toolbar-field-focus-background-color: var(--omarchy-bg) !important;
+  --toolbar-field-text-color: var(--omarchy-fg) !important;
+  --toolbar-field-color: var(--omarchy-fg) !important;
+  --toolbar-field-text-color-focus: var(--omarchy-bright-fg) !important;
+  --toolbar-field-focus-color: var(--omarchy-bright-fg) !important;
+  --toolbar-field-border-color: var(--omarchy-border-normal) !important;
+  --toolbar-field-border-color-focus: var(--omarchy-accent) !important;
+  --toolbar-field-focus-border-color: var(--omarchy-accent) !important;
+
+  --urlbar-background-color: var(--omarchy-fill-normal) !important;
+  --urlbar-background-color-focus: var(--omarchy-bg) !important;
+  --urlbar-box-background-color: var(--omarchy-fill-hover) !important;
+  --urlbar-box-background-color-hover: var(--omarchy-fill-selected) !important;
+  --urlbar-box-background-color-active: var(--omarchy-fill-pressed) !important;
+  --urlbar-box-background-color-focus: var(--omarchy-fill-hover) !important;
+  --urlbar-box-text-color: var(--omarchy-fg) !important;
+
+  --urlbarview-background-color-hover: var(--omarchy-fill-hover) !important;
+  --urlbarview-background-color-selected: var(--omarchy-fill-hover) !important;
+  --urlbarview-text-color-hover: var(--omarchy-fg) !important;
+  --urlbarview-text-color-selected: var(--omarchy-accent) !important;
+  --urlbarview-text-color-action: var(--omarchy-accent) !important;
+  --urlbarview-text-color-secondary: var(--omarchy-fg-muted) !important;
+  --urlbarview-separator-color: var(--omarchy-border-subtle) !important;
+  --autocomplete-popup-background: var(--omarchy-bg) !important;
+  --autocomplete-popup-color: var(--omarchy-fg) !important;
+  --autocomplete-popup-highlight-background: var(--omarchy-fill-hover) !important;
+  --autocomplete-popup-highlight-color: var(--omarchy-accent) !important;
+
+  /* ---- Panels, menus, popups ---- */
+  --panel-background-color: var(--omarchy-bg) !important;
+  --arrowpanel-background: var(--omarchy-bg) !important;
+  --panel-text-color: var(--omarchy-fg) !important;
+  --arrowpanel-color: var(--omarchy-fg) !important;
+  --panel-border-color: var(--omarchy-active-border) !important;
+  --arrowpanel-border-color: var(--omarchy-active-border) !important;
+  --panel-separator-color: var(--omarchy-border-subtle) !important;
+  --panel-icon-fill: var(--omarchy-fg) !important;
+  --panel-footer-background-color: var(--omarchy-fill-normal) !important;
+  --panel-footer-text-color: var(--omarchy-fg) !important;
+
+  --popup-background-color: var(--omarchy-bg) !important;
+  --popup-border-color: var(--omarchy-active-border) !important;
+
+  /* ---- Corner geometry (Hyprland decoration:rounding) ---- */
+  --border-radius-xsmall: var(--omarchy-radius-inner) !important;
+  --border-radius-small: var(--omarchy-radius) !important;
+  --border-radius-medium: var(--omarchy-radius) !important;
+  --border-radius-large: var(--omarchy-radius) !important;
+  --border-radius-xlarge: var(--omarchy-radius) !important;
+
+  --tab-border-radius: var(--omarchy-radius) !important;
+  --toolbarbutton-border-radius: var(--omarchy-radius) !important;
+  --button-border-radius: var(--omarchy-radius) !important;
+  --input-border-radius: var(--omarchy-radius) !important;
+  --input-search-border-radius: var(--omarchy-radius) !important;
+  --urlbar-border-radius: var(--omarchy-radius) !important;
+  --urlbar-background-border-radius: var(--omarchy-radius) !important;
+  --urlbar-inner-border-radius: var(--omarchy-radius-inner) !important;
+  --urlbarview-border-radius: var(--omarchy-radius) !important;
+  --panel-border-radius: var(--omarchy-radius) !important;
+  --popup-border-radius: var(--omarchy-radius) !important;
+  --panel-menuitem-border-radius: var(--omarchy-radius-inner) !important;
+  --menuitem-border-radius: var(--omarchy-radius-inner) !important;
+  --card-border-radius: var(--omarchy-radius) !important;
+
+  /* ---- Flat elevation (zero Proton/Nova drop shadows) ---- */
+  --box-shadow-level-1: none !important;
+  --box-shadow-level-2: none !important;
+  --box-shadow-level-3: none !important;
+  --box-shadow-level-4: none !important;
+  --tab-box-shadow-selected: none !important;
+  --panel-box-shadow: none !important;
+  --panel-box-shadow-margin: 0px !important;
+  --popup-box-shadow: none !important;
+  --urlbar-background-box-shadow-open: none !important;
+  --content-area-shadow: none !important;
+  --card-box-shadow: none !important;
+  --card-box-shadow-hover: none !important;
+
+  /* ---- Typography (system monospace via fontconfig + shell.toml base-size) ---- */
+  --font-size-root: var(--omarchy-font-size) !important;
+  font-family: var(--omarchy-font) !important;
+  font-size: var(--omarchy-font-size) !important;
+}
+
+/* ==========================================================================
+ * Typography & Selection
+ * ========================================================================== */
+
+#navigator-toolbox,
+#navigator-toolbox *,
+#urlbar,
+#urlbar *,
+.urlbarView,
+.urlbarView *,
+menupopup,
+menupopup *,
+panel,
+panel *,
+tooltip,
+findbar,
+findbar *,
+#sidebar-box,
+#sidebar-box *,
+#statuspanel-label {
+  font-family: var(--omarchy-font) !important;
+}
+
+#TabsToolbar,
+#nav-bar,
+#PersonalToolbar,
+menupopup,
+panel,
+findbar,
+#sidebar-header {
+  font-size: var(--omarchy-font-size) !important;
+}
+
+#navigator-toolbox ::selection,
+findbar ::selection,
+#sidebar-box ::selection {
+  background-color: var(--omarchy-selection) !important;
+  color: var(--omarchy-selection-fg) !important;
+}
+
+/* ==========================================================================
+ * Toolbars & Window Chrome
+ * ========================================================================== */
+
+#navigator-toolbox {
+  background-color: var(--omarchy-bg) !important;
+  background-image: none !important;
+  color: var(--omarchy-fg) !important;
+  border-bottom: none !important;
+}
+
+#TabsToolbar,
+#nav-bar,
+#PersonalToolbar {
+  background-color: var(--omarchy-bg) !important;
+  background-image: none !important;
+  color: var(--omarchy-fg) !important;
+  box-shadow: none !important;
+}
+
+#TabsToolbar,
+#nav-bar,
+#PersonalToolbar {
+  border-bottom: 1px solid var(--omarchy-border-subtle) !important;
+}
+
+/* Toolbar & bookmark buttons */
+toolbar .toolbarbutton-1 > .toolbarbutton-icon,
+toolbar .toolbarbutton-1 > .toolbarbutton-badge-stack,
+toolbarbutton.bookmark-item {
+  border-radius: var(--omarchy-radius) !important;
+  box-shadow: none !important;
+}
+
+toolbarbutton.bookmark-item {
+  border: 1px solid transparent !important;
+}
+
+toolbarbutton.bookmark-item:not([disabled]):is(:hover, [open]) {
+  background-color: var(--omarchy-fill-hover) !important;
+  border-color: var(--omarchy-border-hover) !important;
+}
+
+/* ==========================================================================
+ * Tabs
+ * ========================================================================== */
+
+.tab-background {
+  border-radius: var(--omarchy-radius) !important;
+  box-shadow: none !important;
+  outline: 1px solid transparent !important;
+  outline-offset: -1px !important;
+}
+
+.tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected], [multiselected]) {
+  background-color: var(--omarchy-fill-hover) !important;
+  outline-color: var(--omarchy-border-hover) !important;
+}
+
+.tab-background:is([selected], [multiselected]) {
+  background-color: var(--omarchy-fill-selected) !important;
+  outline: 1px solid var(--omarchy-border-hover) !important;
+  outline-offset: -1px !important;
+  box-shadow: inset 0 -2px 0 0 var(--omarchy-accent) !important;
+}
+
+.tabbrowser-tab {
+  color: var(--omarchy-fg-muted) !important;
+}
+
+.tabbrowser-tab:hover {
+  color: var(--omarchy-fg) !important;
+}
+
+.tabbrowser-tab[selected] {
+  color: var(--omarchy-bright-fg) !important;
+  font-weight: 700 !important;
+}
+
+.tab-close-button {
+  border-radius: var(--omarchy-radius-inner) !important;
+}
+
+.tab-close-button:hover {
+  background-color: var(--omarchy-fill-hover) !important;
+}
+
+/* ==========================================================================
+ * Address Bar & Autocomplete Dropdown (mirrors Omarchy shell TextField + Launcher)
+ * ========================================================================== */
+
+.urlbar,
+#urlbar,
+#searchbar {
+  --urlbar-background-overhang-open: 0px !important;
+  --urlbar-background-box-shadow-open: none !important;
+  --urlbar-background-border: 1px solid var(--omarchy-border-normal) !important;
+  --urlbar-background-border-focused: 1px solid var(--omarchy-accent) !important;
+  --urlbar-background-border-open: var(--omarchy-popup-border-width) solid var(--omarchy-active-border) !important;
+  --urlbar-background-outline-focused: none !important;
+  --urlbar-input-container-border: none !important;
+  --urlbar-input-container-outline-open: none !important;
+  --urlbar-input-container-outline-open-focused: none !important;
+}
+
+#urlbar-background,
+#searchbar {
+  background-color: var(--omarchy-fill-normal) !important;
+  border: 1px solid var(--omarchy-border-normal) !important;
+  border-radius: var(--omarchy-radius) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+#urlbar:hover:not([focused], [open]) > #urlbar-background {
+  background-color: var(--omarchy-fill-hover) !important;
+  border-color: var(--omarchy-border-normal) !important;
+}
+
+#urlbar[focused]:not([open]) > #urlbar-background,
+#searchbar:focus-within {
+  background-color: var(--omarchy-bg) !important;
+  border: 1px solid var(--omarchy-accent) !important;
+  box-shadow: inset 0 0 0 1px var(--omarchy-accent) !important;
+  outline: none !important;
+}
+
+#urlbar[open] > #urlbar-background {
+  background-color: var(--omarchy-bg) !important;
+  border: var(--omarchy-popup-border-width) solid var(--omarchy-active-border) !important;
+  border-radius: var(--omarchy-radius) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+#urlbar-input,
+#urlbar-scheme,
+.searchbar-textbox {
+  font-size: var(--omarchy-font-size) !important;
+  color: var(--omarchy-fg) !important;
+}
+
+#urlbar[focused] #urlbar-input {
+  color: var(--omarchy-bright-fg) !important;
+}
+
+/* Identity & page-action icons inside urlbar */
+.urlbar-page-action,
+#identity-box > .identity-box-button,
+#tracking-protection-icon-container,
+.urlbar-input-box ~ .urlbar-icon {
+  border-radius: var(--omarchy-radius-inner) !important;
+}
+
+/* Autocomplete results view (mirrors Omarchy [launcher] selection treatment) */
+.urlbarView {
+  color: var(--omarchy-fg) !important;
+}
+
+.urlbarView-body-inner {
+  border-top: 1px solid var(--omarchy-border-subtle) !important;
+}
+
+.urlbarView-row {
+  border-radius: var(--omarchy-radius-inner) !important;
+}
+
+.urlbarView-row:hover > .urlbarView-row-inner {
+  background-color: var(--omarchy-fill-hover) !important;
+}
+
+.urlbarView-row[selected] > .urlbarView-row-inner {
+  background-color: var(--omarchy-fill-hover) !important;
+  color: var(--omarchy-accent) !important;
+  outline: 1px solid var(--omarchy-border-hover) !important;
+  outline-offset: -1px !important;
+}
+
+.urlbarView-row[selected] .urlbarView-url,
+.urlbarView-row[selected] .urlbarView-action {
+  color: var(--omarchy-accent) !important;
+}
+
+.urlbarView-url {
+  color: var(--omarchy-fg-muted) !important;
+}
+
+.search-one-offs {
+  border-top: 1px solid var(--omarchy-border-subtle) !important;
+  background-color: var(--omarchy-bg) !important;
+}
+
+/* ==========================================================================
+ * Menus, Context Menus & Panels (mirrors Omarchy [menu] / [popups])
+ * ========================================================================== */
+
+menupopup,
+panel {
+  --panel-background-color: var(--omarchy-bg) !important;
+  --panel-text-color: var(--omarchy-fg) !important;
+  --panel-border-color: var(--omarchy-active-border) !important;
+  --panel-border-radius: var(--omarchy-radius) !important;
+  --panel-box-shadow: none !important;
+  --panel-box-shadow-margin: 0px !important;
+  --panel-separator-color: var(--omarchy-border-subtle) !important;
+}
+
+:is(menupopup, panel)::part(content) {
+  background-color: var(--omarchy-bg) !important;
+  color: var(--omarchy-fg) !important;
+  border: var(--omarchy-popup-border-width) solid var(--omarchy-active-border) !important;
+  border-radius: var(--omarchy-radius) !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+}
+
+menupopup > :is(menuitem, menu) {
+  color: var(--omarchy-fg) !important;
+  border-radius: var(--omarchy-radius-inner) !important;
+}
+
+menupopup > :is(menuitem, menu)[_moz-menuactive="true"]:not([disabled="true"]) {
+  background-color: var(--omarchy-fill-hover) !important;
+  color: var(--omarchy-accent) !important;
+}
+
+menupopup > :is(menuitem, menu)[disabled="true"] {
+  color: var(--omarchy-dark-fg) !important;
+}
+
+menuseparator {
+  border-top: 1px solid var(--omarchy-border-subtle) !important;
+  border-bottom: none !important;
+}
+
+.panel-subview-body .subviewbutton,
+toolbarbutton.subviewbutton {
+  color: var(--omarchy-fg) !important;
+  border-radius: var(--omarchy-radius-inner) !important;
+}
+
+.panel-subview-body .subviewbutton:not([disabled]):hover,
+toolbarbutton.subviewbutton:not([disabled]):hover {
+  background-color: var(--omarchy-fill-hover) !important;
+  color: var(--omarchy-accent) !important;
+}
+
+.panel-subview-body .subviewbutton:not([disabled]):active,
+toolbarbutton.subviewbutton:not([disabled]):active {
+  background-color: var(--omarchy-fill-pressed) !important;
+}
+
+.panel-subview-footer-button,
+.panel-footer {
+  background-color: var(--omarchy-fill-normal) !important;
+  border-top: 1px solid var(--omarchy-border-subtle) !important;
+}
+
+/* ==========================================================================
+ * Tooltips & Status Panel (mirrors Omarchy [tooltip] / PanelToolTip)
+ * ========================================================================== */
+
+tooltip {
+  appearance: none !important;
+  background-color: var(--omarchy-fill-normal) !important;
+  color: var(--omarchy-fg) !important;
+  border: 1px solid var(--omarchy-border-normal) !important;
+  border-radius: var(--omarchy-radius) !important;
+  box-shadow: none !important;
+  padding: 4px 8px !important;
+  font-size: calc(var(--omarchy-font-size) - 1px) !important;
+}
+
+#statuspanel-label {
+  background-color: var(--omarchy-bg) !important;
+  color: var(--omarchy-fg) !important;
+  border: 1px solid var(--omarchy-border-normal) !important;
+  border-radius: var(--omarchy-radius) !important;
+  box-shadow: none !important;
+  font-size: calc(var(--omarchy-font-size) - 1px) !important;
+  padding: 2px 6px !important;
+}
+
+/* ==========================================================================
+ * Findbar & Sidebar
+ * ========================================================================== */
+
+findbar {
+  background-color: var(--omarchy-bg) !important;
+  color: var(--omarchy-fg) !important;
+  border-top: 1px solid var(--omarchy-border-subtle) !important;
+}
+
+.findbar-textbox {
+  background-color: var(--omarchy-fill-normal) !important;
+  color: var(--omarchy-fg) !important;
+  border: 1px solid var(--omarchy-border-normal) !important;
+  border-radius: var(--omarchy-radius) !important;
+  box-shadow: none !important;
+  font-size: var(--omarchy-font-size) !important;
+}
+
+.findbar-textbox:focus {
+  background-color: var(--omarchy-bg) !important;
+  border-color: var(--omarchy-accent) !important;
+  box-shadow: inset 0 0 0 1px var(--omarchy-accent) !important;
+}
+
+.findbar-textbox[status="notfound"] {
+  border-color: var(--omarchy-red) !important;
+  color: var(--omarchy-red) !important;
+}
+
+#sidebar-box,
+#sidebar-header {
+  background-color: var(--omarchy-bg) !important;
+  color: var(--omarchy-fg) !important;
+  border-color: var(--omarchy-border-subtle) !important;
+}
+
+#sidebar-splitter {
+  border-color: var(--omarchy-border-subtle) !important;
+  background-color: var(--omarchy-border-subtle) !important;
+}
