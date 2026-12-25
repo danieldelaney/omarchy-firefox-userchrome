@@ -3,6 +3,7 @@ set -euo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOKENS_FILE="${HOME}/.local/state/omarchy/current/firefox-userchrome-tokens.css"
+CUSTOM_TOKENS=false
 INSTALL_HOOKS=true
 PROFILE=""
 
@@ -21,6 +22,7 @@ while (( $# > 0 )); do
   case "$1" in
     --tokens)
       TOKENS_FILE="$2"
+      CUSTOM_TOKENS=true
       shift 2
       ;;
     --no-hooks)
@@ -79,10 +81,12 @@ if [[ -z "$PROFILE" || ! -d "$PROFILE" ]]; then
 fi
 
 # Generate current tokens if an active Omarchy theme is available
-if [[ -f "${HOME}/.local/state/omarchy/current/theme/colors.toml" ]] && command -v omarchy-theme-color >/dev/null 2>&1; then
-  "$DIR/sync.sh" --output "$TOKENS_FILE"
-elif [[ ! -f "$TOKENS_FILE" ]]; then
-  echo "Warning: No active Omarchy theme detected; run ./sync.sh once Omarchy is active." >&2
+if [[ "$CUSTOM_TOKENS" == "false" || ! -f "$TOKENS_FILE" ]]; then
+  if [[ -f "${HOME}/.local/state/omarchy/current/theme/colors.toml" ]] && command -v omarchy-theme-color >/dev/null 2>&1; then
+    "$DIR/sync.sh" --output "$TOKENS_FILE"
+  elif [[ ! -f "$TOKENS_FILE" ]]; then
+    echo "Warning: No active Omarchy theme detected; run ./sync.sh once Omarchy is active." >&2
+  fi
 fi
 
 # Install Omarchy hooks so theme and font changes stay in sync automatically
