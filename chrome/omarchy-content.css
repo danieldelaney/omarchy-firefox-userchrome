@@ -1,0 +1,255 @@
+/* omarchy-firefox-userchrome — internal Firefox pages (userContent.css)
+ *
+ * Strictly scoped to Firefox's own about: pages via @-moz-document so regular
+ * websites (and embedded about:blank iframes) are never touched.
+ * Reuses the same omarchy-tokens.css synced by sync.sh.
+ */
+
+@layer omarchy-fallback {
+  :root {
+    --omarchy-color-scheme: dark;
+    --omarchy-bg: #1a1b26;
+    --omarchy-dark-bg: #13141c;
+    --omarchy-lighter-bg: #24283b;
+    --omarchy-fg: #a9b1d6;
+    --omarchy-bright-fg: #c0caf5;
+    --omarchy-dark-fg: #565f89;
+    --omarchy-accent: #7aa2f7;
+    --omarchy-muted: #414868;
+    --omarchy-selection: #292e42;
+    --omarchy-selection-fg: #c0caf5;
+    --omarchy-red: #f7768e;
+    --omarchy-green: #9ece6a;
+    --omarchy-yellow: #e0af68;
+    --omarchy-blue: #7aa2f7;
+    --omarchy-cyan: #449dab;
+    --omarchy-magenta: #ad8ee6;
+
+    --omarchy-radius: 0px;
+    --omarchy-radius-inner: 0px;
+    --omarchy-popup-border-width: 2px;
+    --omarchy-active-border: var(--omarchy-fg);
+    --omarchy-font-size: 12px;
+  }
+}
+
+/* ==========================================================================
+ * Shared Omarchy tokens for Firefox's internal about: pages
+ * ========================================================================== */
+
+@-moz-document
+  url("about:newtab"),
+  url("about:home"),
+  url("about:privatebrowsing"),
+  url-prefix("about:preferences"),
+  url-prefix("about:addons"),
+  url-prefix("about:config"),
+  url-prefix("about:support"),
+  url-prefix("about:downloads"),
+  url-prefix("about:protections"),
+  url-prefix("about:neterror"),
+  url-prefix("about:certerror"),
+  url-prefix("about:sessionrestore")
+{
+  :root {
+    --omarchy-font: monospace, monospace;
+    --omarchy-fill-normal: color-mix(in srgb, var(--omarchy-bg) 96%, var(--omarchy-fg));
+    --omarchy-fill-hover: color-mix(in srgb, var(--omarchy-bg) 92%, var(--omarchy-fg));
+    --omarchy-fill-selected: color-mix(in srgb, var(--omarchy-bg) 82%, var(--omarchy-fg));
+    --omarchy-fill-pressed: color-mix(in srgb, var(--omarchy-bg) 78%, var(--omarchy-fg));
+    --omarchy-border-subtle: color-mix(in srgb, var(--omarchy-bg) 85%, var(--omarchy-fg));
+    --omarchy-border-hover: color-mix(in srgb, var(--omarchy-bg) 75%, var(--omarchy-fg));
+    --omarchy-border-normal: color-mix(in srgb, var(--omarchy-bg) 60%, var(--omarchy-fg));
+    --omarchy-fg-muted: color-mix(in srgb, var(--omarchy-bg) 34%, var(--omarchy-fg));
+
+    color-scheme: var(--omarchy-color-scheme) !important;
+
+    /* Firefox design-system & legacy in-content tokens */
+    --background-color-canvas: var(--omarchy-bg) !important;
+    --background-color-box: var(--omarchy-fill-normal) !important;
+    --background-color-box-info: var(--omarchy-fill-normal) !important;
+    --background-color-list-item-hover: var(--omarchy-fill-hover) !important;
+    --in-content-page-background: var(--omarchy-bg) !important;
+    --in-content-box-background: var(--omarchy-fill-normal) !important;
+    --in-content-box-background-odd: var(--omarchy-fill-hover) !important;
+    --in-content-page-color: var(--omarchy-fg) !important;
+
+    --text-color: var(--omarchy-fg) !important;
+    --text-color-deemphasized: var(--omarchy-fg-muted) !important;
+    --text-color-disabled: var(--omarchy-dark-fg) !important;
+    --text-color-error: var(--omarchy-red) !important;
+
+    --color-accent-primary: var(--omarchy-accent) !important;
+    --color-accent-primary-hover: var(--omarchy-accent) !important;
+    --color-accent-primary-active: var(--omarchy-accent) !important;
+    --in-content-accent-color: var(--omarchy-accent) !important;
+    --in-content-primary-button-background: var(--omarchy-accent) !important;
+    --in-content-primary-button-text-color: var(--omarchy-bg) !important;
+    --link-color: var(--omarchy-accent) !important;
+    --link-color-hover: var(--omarchy-bright-fg) !important;
+    --link-color-active: var(--omarchy-bright-fg) !important;
+
+    --border-color: var(--omarchy-border-normal) !important;
+    --border-color-deemphasized: var(--omarchy-border-subtle) !important;
+    --border-color-interactive: var(--omarchy-border-normal) !important;
+    --border-color-interactive-hover: var(--omarchy-border-hover) !important;
+    --border-color-selected: var(--omarchy-accent) !important;
+    --in-content-border-color: var(--omarchy-border-subtle) !important;
+    --in-content-box-border-color: var(--omarchy-border-normal) !important;
+    --focus-outline-color: var(--omarchy-accent) !important;
+
+    --border-radius-xsmall: var(--omarchy-radius-inner) !important;
+    --border-radius-small: var(--omarchy-radius) !important;
+    --border-radius-medium: var(--omarchy-radius) !important;
+    --border-radius-large: var(--omarchy-radius) !important;
+    --border-radius-xlarge: var(--omarchy-radius) !important;
+    --button-border-radius: var(--omarchy-radius) !important;
+    --input-border-radius: var(--omarchy-radius) !important;
+    --input-search-border-radius: var(--omarchy-radius) !important;
+    --card-border-radius: var(--omarchy-radius) !important;
+
+    --box-shadow-level-1: none !important;
+    --box-shadow-level-2: none !important;
+    --box-shadow-level-3: none !important;
+    --box-shadow-level-4: none !important;
+    --card-box-shadow: none !important;
+    --card-box-shadow-hover: none !important;
+  }
+
+  html,
+  body {
+    background-color: var(--omarchy-bg) !important;
+    color: var(--omarchy-fg) !important;
+    font-family: var(--omarchy-font) !important;
+  }
+
+  button,
+  input,
+  select,
+  textarea,
+  menulist {
+    font-family: var(--omarchy-font) !important;
+    border-radius: var(--omarchy-radius) !important;
+    box-shadow: none !important;
+  }
+
+  ::selection {
+    background-color: var(--omarchy-selection) !important;
+    color: var(--omarchy-selection-fg) !important;
+  }
+}
+
+/* ==========================================================================
+ * about:newtab & about:home
+ * ========================================================================== */
+
+@-moz-document url("about:newtab"), url("about:home") {
+  :root {
+    --newtab-background-color: var(--omarchy-bg) !important;
+    --newtab-background-color-secondary: var(--omarchy-fill-normal) !important;
+    --newtab-background-card: var(--omarchy-fill-normal) !important;
+    --newtab-text-primary-color: var(--omarchy-fg) !important;
+    --newtab-text-secondary-color: var(--omarchy-fg-muted) !important;
+    --newtab-wordmark-color: var(--omarchy-bright-fg) !important;
+    --newtab-primary-action-background: var(--omarchy-accent) !important;
+    --newtab-primary-element-text-color: var(--omarchy-bg) !important;
+    --newtab-element-hover-color: var(--omarchy-fill-hover) !important;
+    --newtab-element-active-color: var(--omarchy-fill-pressed) !important;
+    --newtab-element-secondary-color: var(--omarchy-fill-normal) !important;
+    --newtab-element-secondary-hover-color: var(--omarchy-fill-hover) !important;
+    --newtab-element-secondary-active-color: var(--omarchy-fill-pressed) !important;
+    --newtab-button-background: var(--omarchy-fill-normal) !important;
+    --newtab-button-hover-background: var(--omarchy-fill-hover) !important;
+    --newtab-button-active-background: var(--omarchy-fill-pressed) !important;
+    --newtab-button-text: var(--omarchy-fg) !important;
+    --newtab-section-card-box-shadow-color: transparent !important;
+    --newtab-inner-box-shadow-color: transparent !important;
+  }
+
+  /* Search box: flat Omarchy input with accent focus frame */
+  .search-wrapper .search-handoff-button,
+  .search-wrapper input {
+    background-color: var(--omarchy-fill-normal) !important;
+    color: var(--omarchy-fg) !important;
+    border: 1px solid var(--omarchy-border-normal) !important;
+    border-radius: var(--omarchy-radius) !important;
+    box-shadow: none !important;
+    font-family: var(--omarchy-font) !important;
+  }
+
+  .search-wrapper .search-handoff-button:hover,
+  .search-wrapper input:hover {
+    background-color: var(--omarchy-fill-hover) !important;
+  }
+
+  .search-wrapper .search-handoff-button:focus-within,
+  .search-wrapper input:focus {
+    background-color: var(--omarchy-bg) !important;
+    border-color: var(--omarchy-accent) !important;
+    box-shadow: inset 0 0 0 1px var(--omarchy-accent) !important;
+  }
+
+  /* Shortcut tiles, cards & customize drawer */
+  .top-site-outer .tile,
+  .ds-card,
+  .card-outer,
+  .weatherCard {
+    background-color: var(--omarchy-fill-normal) !important;
+    border: 1px solid var(--omarchy-border-subtle) !important;
+    border-radius: var(--omarchy-radius) !important;
+    box-shadow: none !important;
+  }
+
+  .top-site-outer:is(:hover, .active) .tile,
+  .ds-card:hover,
+  .card-outer:hover {
+    background-color: var(--omarchy-fill-hover) !important;
+    border-color: var(--omarchy-border-hover) !important;
+  }
+
+  .context-menu,
+  .customize-menu {
+    background-color: var(--omarchy-bg) !important;
+    color: var(--omarchy-fg) !important;
+    border: var(--omarchy-popup-border-width) solid var(--omarchy-active-border) !important;
+    border-radius: var(--omarchy-radius) !important;
+    box-shadow: none !important;
+  }
+}
+
+/* ==========================================================================
+ * about:privatebrowsing
+ * ========================================================================== */
+
+@-moz-document url("about:privatebrowsing") {
+  html.private,
+  html.private body {
+    --background-color-canvas: var(--omarchy-bg) !important;
+    --link-color: var(--omarchy-magenta) !important;
+    --link-color-hover: var(--omarchy-bright-fg) !important;
+    --link-color-active: var(--omarchy-bright-fg) !important;
+    background-color: var(--omarchy-bg) !important;
+    color: var(--omarchy-fg) !important;
+  }
+
+  .search-handoff-button {
+    background-color: var(--omarchy-fill-normal) !important;
+    color: var(--omarchy-fg) !important;
+    border: 1px solid var(--omarchy-magenta) !important;
+    border-radius: var(--omarchy-radius) !important;
+    box-shadow: none !important;
+    font-family: var(--omarchy-font) !important;
+  }
+
+  .search-handoff-button:hover {
+    background-color: var(--omarchy-fill-hover) !important;
+  }
+
+  .info,
+  .promo {
+    background-color: var(--omarchy-fill-normal) !important;
+    border: 1px solid var(--omarchy-border-subtle) !important;
+    border-radius: var(--omarchy-radius) !important;
+    box-shadow: none !important;
+  }
+}

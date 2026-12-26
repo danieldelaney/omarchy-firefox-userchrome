@@ -589,3 +589,8 @@ findbar {
   border-color: var(--omarchy-border-subtle) !important;
   background-color: var(--omarchy-border-subtle) !important;
 }
+
+/* Match background behind loading/blank tabs to avoid bright flash */
+#tabbrowser-tabpanels {
+  background-color: var(--omarchy-bg) !important;
+}

@@ -4,7 +4,7 @@ A Firefox stylesheet that actually matches your Omarchy theme—colors, typograp
 
 ![Default Firefox compared with omarchy-firefox-userchrome on Tokyo Night](assets/comparison.png)
 
-Existing Omarchy themes for Firefox swap some colors, but leave Firefox's UI font, rounded pill tabs, drop shadows, and borders untouched—so the browser still looks out of place next to the rest of your desktop. omarchy-firefox-userchrome styles Firefox's tabs, address bar, menus, popups, tooltips, and findbar from your active Omarchy theme and Hyprland settings.
+Existing Omarchy themes for Firefox swap some colors, but leave Firefox's UI font, rounded pill tabs, drop shadows, and borders untouched—so the browser still looks out of place next to the rest of your desktop. omarchy-firefox-userchrome styles Firefox's tabs, address bar, menus, popups, tooltips, findbar, and built-in `about:` pages (new tab, private browsing, settings) from your active Omarchy theme and Hyprland settings. Regular websites are left untouched.
 
 ## What follows your desktop
 

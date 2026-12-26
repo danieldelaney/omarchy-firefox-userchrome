@@ -72,8 +72,10 @@ if [[ -z "$PROFILE" || ! -d "$PROFILE" ]]; then
 fi
 
 CSS_MODULE="$PROFILE/chrome/omarchy.css"
+CONTENT_MODULE="$PROFILE/chrome/omarchy-content.css"
 CSS_TOKENS="$PROFILE/chrome/omarchy-tokens.css"
 CSS_MAIN="$PROFILE/chrome/userChrome.css"
+CONTENT_MAIN="$PROFILE/chrome/userContent.css"
 CSS_BEGIN="/* BEGIN omarchy-firefox-userchrome */"
 CSS_END="/* END omarchy-firefox-userchrome */"
 
@@ -81,21 +83,27 @@ TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 [[ -L "$CSS_MODULE" ]] && rm -f "$CSS_MODULE"
+[[ -L "$CONTENT_MODULE" ]] && rm -f "$CONTENT_MODULE"
 [[ -L "$CSS_TOKENS" ]] && rm -f "$CSS_TOKENS"
 
-if [[ -f "$CSS_MAIN" ]]; then
-  TMP_CSS="$TMP_DIR/userChrome.css"
+strip_css_block() {
+  local target="$1"
+  [[ -f "$target" ]] || return 0
+  local tmp="$TMP_DIR/$(basename "$target")"
   awk -v b="$CSS_BEGIN" -v e="$CSS_END" '
     $0 == b { skip=1; next }
     $0 == e { skip=0; next }
     !skip { print }
-  ' "$CSS_MAIN" > "$TMP_CSS"
-  if grep -q '[^[:space:]]' "$TMP_CSS"; then
-    mv "$TMP_CSS" "$CSS_MAIN"
+  ' "$target" > "$tmp"
+  if grep -q '[^[:space:]]' "$tmp"; then
+    mv "$tmp" "$target"
   else
-    rm -f "$CSS_MAIN"
+    rm -f "$target"
   fi
-fi
+}
+
+strip_css_block "$CSS_MAIN"
+strip_css_block "$CONTENT_MAIN"
 
 USER_JS="$PROFILE/user.js"
 BEGIN_MARK="// BEGIN omarchy-firefox-userchrome"

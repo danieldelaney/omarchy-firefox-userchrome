@@ -108,41 +108,52 @@ mkdir -p "$PROFILE/chrome"
 
 CSS_SRC="$DIR/chrome/omarchy.css"
 CSS_MODULE="$PROFILE/chrome/omarchy.css"
+CONTENT_SRC="$DIR/chrome/omarchy-content.css"
+CONTENT_MODULE="$PROFILE/chrome/omarchy-content.css"
 CSS_TOKENS="$PROFILE/chrome/omarchy-tokens.css"
 CSS_MAIN="$PROFILE/chrome/userChrome.css"
+CONTENT_MAIN="$PROFILE/chrome/userContent.css"
 CSS_BEGIN="/* BEGIN omarchy-firefox-userchrome */"
 CSS_END="/* END omarchy-firefox-userchrome */"
 
 ln -sfn "$CSS_SRC" "$CSS_MODULE"
+ln -sfn "$CONTENT_SRC" "$CONTENT_MODULE"
 ln -sfn "$TOKENS_FILE" "$CSS_TOKENS"
 
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-TMP_CSS_REST="$TMP_DIR/userChrome.rest.css"
-TMP_CSS_OUT="$TMP_DIR/userChrome.out.css"
-: > "$TMP_CSS_REST"
+inject_css_imports() {
+  local target="$1"
+  local module_name="$2"
+  local rest="$TMP_DIR/$(basename "$target").rest"
+  local out="$TMP_DIR/$(basename "$target").out"
+  : > "$rest"
 
-if [[ -f "$CSS_MAIN" ]]; then
-  awk -v b="$CSS_BEGIN" -v e="$CSS_END" '
-    $0 == b { skip=1; next }
-    $0 == e { skip=0; next }
-    !skip { print }
-  ' "$CSS_MAIN" > "$TMP_CSS_REST"
-fi
-
-# Place @import after any leading @charset line, and before all other rules
-{
-  if head -n 1 "$TMP_CSS_REST" | grep -qE '^@charset[[:space:]]'; then
-    head -n 1 "$TMP_CSS_REST"
-    printf '%s\n@import "omarchy-tokens.css";\n@import "omarchy.css";\n%s\n' "$CSS_BEGIN" "$CSS_END"
-    tail -n +2 "$TMP_CSS_REST"
-  else
-    printf '%s\n@import "omarchy-tokens.css";\n@import "omarchy.css";\n%s\n' "$CSS_BEGIN" "$CSS_END"
-    cat "$TMP_CSS_REST"
+  if [[ -f "$target" ]]; then
+    awk -v b="$CSS_BEGIN" -v e="$CSS_END" '
+      $0 == b { skip=1; next }
+      $0 == e { skip=0; next }
+      !skip { print }
+    ' "$target" > "$rest"
   fi
-} > "$TMP_CSS_OUT"
-mv "$TMP_CSS_OUT" "$CSS_MAIN"
+
+  # Place @import after any leading @charset line, and before all other rules
+  {
+    if head -n 1 "$rest" | grep -qE '^@charset[[:space:]]'; then
+      head -n 1 "$rest"
+      printf '%s\n@import "omarchy-tokens.css";\n@import "%s";\n%s\n' "$CSS_BEGIN" "$module_name" "$CSS_END"
+      tail -n +2 "$rest"
+    else
+      printf '%s\n@import "omarchy-tokens.css";\n@import "%s";\n%s\n' "$CSS_BEGIN" "$module_name" "$CSS_END"
+      cat "$rest"
+    fi
+  } > "$out"
+  mv "$out" "$target"
+}
+
+inject_css_imports "$CSS_MAIN" "omarchy.css"
+inject_css_imports "$CONTENT_MAIN" "omarchy-content.css"
 
 USER_JS="$PROFILE/user.js"
 BEGIN_MARK="// BEGIN omarchy-firefox-userchrome"
